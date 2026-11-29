@@ -35,6 +35,12 @@ acct.deposit(50)
 puts acct                   # => account 1: 50
 ```
 
+A method that replaces one its class inherits says so with `override`
+(here `Object#to_s`, which every object has). Leaving the word out
+where a method replaces another with a body is an error, as is writing
+it where the method replaces nothing: the word tells the reader, and
+the compiler, that an override is meant.
+
 Parameters and return types are written on methods; a method without
 a return type, like `deposit`, is `-> Void`: it returns nil.
 `def initialize(@id: Int)` assigns the field from the parameter, and a
