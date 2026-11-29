@@ -27,7 +27,7 @@ class Account
     @balance += amount
   end
 
-  def to_s -> String = "account #{id}: #{balance}"
+  override def to_s -> String = "account #{id}: #{balance}"
 end
 
 acct = Account.new(1)
