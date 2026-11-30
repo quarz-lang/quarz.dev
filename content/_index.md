@@ -30,16 +30,17 @@ total.map { |word, count| WordCount.new(word, count) }
      .each { |wc| puts "#{wc.word}: #{wc.count}" }
 ```
 
-In the code above, only three things differ from Ruby: types
+In the code above, types are written out
 (`text: String`, `-> Hash[String, Int]`, `Comparable[WordCount]`),
-immutable records with `data`, and tasks (`Task.scope`, `spawn`,
-`await`). The rest is Ruby.
+`data` declares an immutable record, and tasks (`Task.scope`, `spawn`,
+`await`) read the files concurrently.
 
 ## Features
 
-- **Ruby's syntax and built-in classes.** `def ... end`, blocks and
+- **A syntax and core library in Ruby's tradition.** `def ... end`, blocks and
   `yield`, `case`/`in`, `#{}`, `Enumerable` and `Comparable`, and
-  exceptions are as they are in Ruby.
+  exceptions will look familiar to a Ruby programmer; their rules are
+  Quarz's own.
 - **Static classes and methods.** No reopening of classes, no
   `define_method`, `method_missing` or `eval`: calls are resolved at
   compile time. Existing types are extended with `extension`/`using`,
@@ -47,8 +48,8 @@ immutable records with `data`, and tasks (`Task.scope`, `spawn`,
 - **Immutable data by default.** `String`, `Array`, `Hash` and `Set` are
   immutable, and an update returns a new value; when the value has a
   single reference it is updated in place, so a loop that updates a
-  collection stays linear (amortized O(1) per update). Builders give
-  Ruby's mutable API where it is needed.
+  collection stays linear (amortized O(1) per update). Builders, which
+  are updated in place, are there where that is needed.
 - **Lightweight tasks.** `Task`s scheduled M:N like goroutines, typed
   `Channel`s, structured concurrency (`Task.scope`) and `Atom`s that share
   immutable values between tasks. The type system (`Shareable`) keeps

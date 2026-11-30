@@ -62,7 +62,7 @@ array still sees it unchanged.
 
 For code that is naturally written with mutation, such as building a
 string piece by piece or an algorithm that needs a scratch array, there
-are Builders, with the API of Ruby's mutable types. `build` gives one to
+are Builders, which are updated in place. `build` gives one to
 a block and returns the finished value.
 
 ```quarz
