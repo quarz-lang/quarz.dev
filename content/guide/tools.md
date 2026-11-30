@@ -32,8 +32,8 @@ app.qz:7:12: error: argument `name` of greet(name: String, times: Int = ...) -> 
 
 ## Exceptions
 
-Exceptions are Ruby's: `raise`, `rescue`, `ensure`, `retry`, with the
-exception classes of the standard library.
+Exceptions are raised and handled with `raise`, `rescue`, `ensure` and
+`retry`, with the exception classes of the standard library.
 
 ```quarz
 begin

@@ -4,7 +4,7 @@ description = "Classes with declared fields, immutable records, sum types, modul
 weight = 1
 +++
 
-A Quarz program looks like a Ruby program. The difference is that
+In a Quarz program,
 classes, fields and methods are declared once and fixed: there is no
 reopening of classes, no `define_method`, no `method_missing` and no
 `eval`, so every call is resolved when the program is compiled.
@@ -44,9 +44,9 @@ the compiler, that an override is meant.
 Parameters and return types are written on methods; a method without
 a return type, like `deposit`, is `-> Void`: it returns nil.
 `def initialize(@id: Int)` assigns the field from the parameter, and a
-one-line method is written with `=`. Everything else here
-(`attr_reader`, `raise ... unless`, `#{}` interpolation, `puts` calling
-`to_s`) is Ruby.
+one-line method is written with `=`. The example also uses
+`attr_reader`, `raise ... unless`, `#{}` interpolation, and `puts`,
+which calls `to_s`.
 
 ## Data
 
@@ -88,12 +88,12 @@ shapes = [Shape::Circle.new(1.0), Shape::Rect.new(2.0, 3.0)]
 puts shapes.map(&:area).sum   # => 9.141592653589793
 ```
 
-Pattern matching is Ruby 3's: `in Circle(radius:)` binds the field,
-and array, hash, pin and guard patterns work as in Ruby.
+In a pattern, `in Circle(radius:)` binds the field; there are array,
+hash, pin and guard patterns too.
 
 ## Modules
 
-Modules are namespaces and mixins, as in Ruby. A module can declare
+Modules are namespaces and mixins. A module can declare
 `abstract` methods, and a class that includes it must define them: the
 compiler checks it, so a module is also an interface.
 
