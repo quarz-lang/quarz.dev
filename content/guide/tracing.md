@@ -313,17 +313,20 @@ The example under "Seeing it in a test" is the whole pattern:
   above do.
 
 What it costs, measured on 2026-11-30 with quarz main 3039c5f7 (a compiled
-program, clang at `-O2`, pinned to one core; instructions per call from
-the difference between 1 and 2 million calls, each run twice, identical
-to the instruction):
+program, clang at `-O2`, pinned to one core; each mode its own loop;
+instructions per call from the difference between 1 and 2 million calls,
+each run twice, identical to the instruction):
 
 | Shape | Instructions per call |
 |---|---|
-| the operation alone (`find`) | 153 |
-| the rule, nothing listening | 432 (`Trace.on?` is 279 of them) |
-| the block in the method itself, nothing listening | 5,091 |
-| the rule, with a subscriber that keeps nothing | 15,254 |
+| the operation alone (`find`) | 121 |
+| the rule, nothing listening | 373 (`Trace.on?` is 252 of them) |
+| a method holding a block, any block (`once { find(…) }`) | 913 |
+| `Trace.span`'s block in the method itself, nothing listening | 5,029 (the payload ~490, the block ~540, `Trace.span`'s entry ~3,600) |
+| the rule, with a subscriber that keeps nothing | 15,199 |
 
-The last row is the price of a span in `Trace` itself; a real
-subscriber (otel's) adds its own work on top, in the application's task
-for the start and the end, and in its batch task for the export.
+This is why the rule exists: on the untraced path, neither `Trace.span`
+nor the payload is entered at all. The last row is the price of a span
+in `Trace` itself; a real subscriber (otel's) adds its own work on top,
+in the application's task for the start and the end, and in its batch
+task for the export.
