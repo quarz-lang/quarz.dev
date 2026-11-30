@@ -176,50 +176,39 @@ queue without waiting; a task of the subscriber's own sends them in
 batches. So the subscriber runs as a service of the program, and its
 `shutdown(grace)` sends what is left.
 
-This is the `src/main.qz` of the bezel application above (bezel 5967e3c,
-divider bd4595e, otel 31b5b1e, pg 17b4af3, rotor 33a77c6, quarz 3039c5f7),
-both its server and its job worker exporting. A web server has to start
-its pieces itself for now, because `Bezel.main` takes no extra services
-([bezel#131](https://github.com/quarz-lang/bezel/issues/131)):
+This is the `src/main.qz` of the bezel application above (bezel 68705ac,
+divider 70470a2, otel cc603bc, pg 17b4af3, rotor 33a77c6, quarz b6159d6e),
+both its server and its job worker exporting. `Bezel.main` runs the
+subscriber's batch task beside the server (`also:`), and stops it with the
+server, within its grace:
 
 ```quarz,check=none
 # Needs the otel, bezel and divider cogs (a Cog.toml), so not run here.
+# Runs the jobs (`quarz run -- jobs`, which `bezel jobs` runs), serves
+# the application, or runs a `bezel` task in it (`quarz run -- routes`).
+# With OTEL_* set, both the server and the worker export their traces,
+# the subscriber run as a service of each.
 otel = OTel::Subscriber.from_env
 Trace.subscribe(otel) unless otel.nil?
-cmd = ARGV.first? || "server"
-if cmd == "jobs"
+also: Array[Bezel::Service] = []
+unless otel.nil?
+  o = otel.as(OTel::Subscriber)
+  also = [Bezel.service(run: -> { o.run }, shutdown: ->(g: Duration) {
+    STDERR.puts "shop: otel #{o.shutdown(g).inspect}"
+    nil
+  })]
+end
+if ARGV.first? == "jobs"
   status = 0
   Task.scope do |s|
-    unless otel.nil?
-      o = otel.as(OTel::Subscriber)
-      s.spawn { o.run }
-    end
+    also.each { |svc| s.spawn { svc.run.call } }
     status = Shop::Jobs.serve
-    unless otel.nil?
-      counts = otel.as(OTel::Subscriber).shutdown(5.seconds)
-      STDERR.puts "shop: otel #{counts.inspect}"
-    end
+    also.each { |svc| svc.shutdown.call(5.seconds) }
   end
   exit(status)
 end
-if cmd == "server"
-  config = Bezel::Config.load("shop", Shop::Config.settings)
-  pool = Bezel.open_pool(config)
-  srv = Bezel.server(Shop::Endpoint, Bezel::App.new(config, pool))
-  also: Array[Bezel::Service] = []
-  unless otel.nil?
-    o = otel.as(OTel::Subscriber)
-    also = [Bezel.service(run: -> { o.run }, shutdown: ->(g: Duration) {
-      STDERR.puts "shop: otel #{o.shutdown(g).inspect}"
-      nil
-    })]
-  end
-  Bezel.serve([srv], also: also)
-  pool&.close
-  exit(0)
-end
 exit(Bezel.main(ARGV, Shop::Endpoint, Shop::Config.settings, router: Shop::Router,
-                migrations: Shop::Migrations.all + Divider::Migrations.all))
+                migrations: Shop::Migrations.all + Divider::Migrations.all, also: also))
 ```
 
 ```sh
@@ -279,7 +268,10 @@ CloudWatch and X-Ray take OTLP traces directly at
 [otel README](https://github.com/quarz-lang/otel#exporting-to-aws-cloudwatch-and-x-ray)
 has both recipes, the account's steps, the endpoint's limits and
 `OTEL_PROPAGATORS=tracecontext,xray` for joining traces that come
-through a load balancer.
+through a load balancer. Transaction Search, which the endpoint needs, is
+enabled per Region; until it is, every export is refused, and the
+warning says so in AWS's words ("The OTLP API is supported with
+CloudWatch Logs as a Trace Segment Destination").
 
 **No collector is needed** between the application and AWS. One run
 beside it (a sidecar) adds what the application alone does not have:
