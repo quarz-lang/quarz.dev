@@ -171,7 +171,8 @@ OTel = { git = "https://github.com/quarz-lang/otel", branch = "main" }
 - `OTEL_PROPAGATORS` (`tracecontext` by default);
 - `OTEL_SDK_DISABLED=true`, which makes it nil.
 
-Only OTLP over HTTP with JSON is spoken. Finished spans go on a bounded
+OTLP over HTTP is spoken, as protobuf by default (`OTEL_EXPORTER_OTLP_PROTOCOL=http/json`
+for JSON). Finished spans go on a bounded
 queue without waiting; a task of the subscriber's own sends them in
 batches. So the subscriber runs as a service of the program, and its
 `shutdown(grace)` sends what is left.
