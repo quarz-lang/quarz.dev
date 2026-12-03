@@ -48,6 +48,43 @@ one-line method is written with `=`. The example also uses
 `attr_reader`, `raise ... unless`, `#{}` interpolation, and `puts`,
 which calls `to_s`.
 
+An `@` parameter of `initialize` also declares its field when nothing
+else does: the class body, a superclass and an earlier parameter. So a
+class whose `initialize` takes each field needs no declarations of its
+own. `var @x: T` declares a mutable field. Where the field is declared,
+the parameter may leave its type out, and takes the field's; a type it
+writes must be one the field holds (`@x: Int | String` for an `Int`
+field is an error).
+
+```quarz
+class Order
+  attr_reader :id, :items
+
+  def initialize(@id: Int, var @items: Array[String]); end   # declares both fields
+
+  def add(item: String)
+    @items = @items.push(item)
+  end
+end
+
+class Point
+  @x: Int
+  @y: Int
+  attr_reader :x, :y
+
+  def initialize(@x, @y); end     # declared in the body: the parameters take their types
+end
+
+o = Order.new(7, ["tea"])
+o.add("cake")
+puts o.items.inspect            # => ["tea", "cake"]
+puts Point.new(1, 2).y          # => 2
+```
+
+Declare a field in the body when it has an initializer, like `@balance`
+above, or when the class has several `initialize`s: the fields are then
+read in one place.
+
 ## Data
 
 `data` declares an immutable record: fields, a constructor, readers,
