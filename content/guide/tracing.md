@@ -190,12 +190,11 @@ server, within its grace:
 # With OTEL_* set, both the server and the worker export their traces,
 # the subscriber run as a service of each.
 otel = OTel::Subscriber.from_env
-Trace.subscribe(otel) unless otel.nil?
 also: Array[Bezel::Service] = []
-unless otel.nil?
-  o = otel.as(OTel::Subscriber)
-  also = [Bezel.service(run: -> { o.run }, shutdown: ->(g: Duration) {
-    STDERR.puts "shop: otel #{o.shutdown(g).inspect}"
+if otel
+  Trace.subscribe(otel)
+  also = [Bezel.service(run: -> { otel.run }, shutdown: ->(g: Duration) {
+    STDERR.puts "shop: otel #{otel.shutdown(g).inspect}"
     nil
   })]
 end
