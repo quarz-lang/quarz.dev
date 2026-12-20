@@ -9,7 +9,7 @@ Quarz is installed from source: a version takes a few minutes to build.
 
 - [Rust](https://www.rust-lang.org/tools/install) 1.96 or later, with Cargo.
 - git, and a C toolchain (`cc`: gcc or clang).
-- clang 14 or later, for `quarz build` (and `quarz test --release`),
+- clang 15 or later, for `quarz build` (and `quarz test --release`),
   which writes LLVM IR and has clang compile it. `quarz run` does not
   need it.
 - Linux on x86-64: CI runs there only, and other systems are untested.
