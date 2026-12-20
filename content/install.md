@@ -3,20 +3,38 @@ title = "Install"
 template = "page.html"
 +++
 
-Quarz has no release yet: build it from source.
+Quarz is installed from source: a version takes a few minutes to build.
 
 ## Requirements
 
 - [Rust](https://www.rust-lang.org/tools/install) 1.96 or later, with Cargo.
-- clang 14 or later, for `quarz build` (and `quarz test --release`),
+- git, and a C toolchain (`cc`: gcc or clang).
+- clang 15 or later, for `quarz build` (and `quarz test --release`),
   which writes LLVM IR and has clang compile it. `quarz run` does not
   need it.
 - Linux on x86-64: CI runs there only, and other systems are untested.
 
-## Build
+## With mise
+
+[mise](https://mise.jdx.dev) builds versions side by side and switches
+between them per project, through the
+[asdf-quarz](https://github.com/quarz-lang/asdf-quarz) plugin (which
+works with [asdf](https://asdf-vm.com) too):
 
 ```sh
-git clone https://github.com/quarz-lang/quarz.git
+mise plugin add quarz https://github.com/quarz-lang/asdf-quarz
+mise use -g quarz@0.1.0     # your default version
+mise use quarz@0.1.0        # this project's, in its mise.toml
+quarz --version
+```
+
+`mise ls-remote quarz` lists the versions released, and `quarz@ref:main`
+builds the development version.
+
+## From source
+
+```sh
+git clone --branch v0.1.0 https://github.com/quarz-lang/quarz.git
 cd quarz
 cargo build --release
 ```
@@ -30,6 +48,8 @@ into the executables it makes. `quarz run`, `check`, `repl`, `test` and
 built in.
 
 ## Run a program
+
+With the examples of a checkout of the repository:
 
 ```sh
 quarz run examples/hello.qz        # type-check and run
